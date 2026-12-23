@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 /// The collapsed state: the current banner, or a row of icons with the newest at the trailing edge.
@@ -116,3 +117,4 @@ struct WebbNotificationIcon: View {
             .accessibilityHidden(true)
     }
 }
+#endif

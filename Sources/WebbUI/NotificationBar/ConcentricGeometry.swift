@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 extension GeometryProxy {
@@ -12,3 +13,4 @@ extension GeometryProxy {
         return max(radii.bottomLeading, radii.bottomTrailing)
     }
 }
+#endif

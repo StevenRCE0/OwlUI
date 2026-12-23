@@ -3,6 +3,8 @@ import Observation
 
 /// Holds what the notification bar shows. Create one, pass it to
 /// ``SwiftUICore/View/webbNotificationBar(_:)``, and post to it.
+///
+/// The bar is only available on iOS. Elsewhere, the centre keeps notifications without showing them.
 @MainActor
 @Observable
 public final class WebbNotificationCentre {
@@ -23,8 +25,10 @@ public final class WebbNotificationCentre {
     /// Everything in the dashboard, oldest first. Suppressed notifications aren't in it.
     public var notifications: [WebbNotification] { allNotifications.filter { !isSuppressed($0) } }
 
-    /// Includes the suppressed ones, which keep their places for when they come back.
-    private var allNotifications: [WebbNotification] = []
+    /// Everything that's kept, oldest first, including suppressed notifications.
+    ///
+    /// Use it for a list that should stay complete whatever is on screen, such as a panel on a Mac or iPad.
+    public private(set) var allNotifications: [WebbNotification] = []
 
     public var presentation: Presentation {
         if notifications.isEmpty { .empty } else if isExpanded { .expanded } else { .collapsed }

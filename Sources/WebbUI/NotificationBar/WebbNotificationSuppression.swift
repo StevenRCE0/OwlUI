@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 extension View {
@@ -38,3 +39,4 @@ private struct WebbNotificationSuppressionModifier: ViewModifier {
             }
     }
 }
+#endif

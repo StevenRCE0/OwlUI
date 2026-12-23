@@ -2,6 +2,8 @@
 
 Classic interface elements from (mostly) dead systems, in SwiftUI. Requires iOS 27.
 
+The package also builds for macOS 27, so that universal projects can share its types. The views are iOS only.
+
 | Library | After | Status |
 | --- | --- | --- |
 | WebbUI | webOS | Notification bar |
@@ -84,7 +86,8 @@ notifications.dismiss(tag: .call(with: person))
 ```
 
 Outside a view, use `suppress(tag:)` and `unsuppress(tag:)`. Hidden notifications can still be updated
-and dismissed, and come back without a banner.
+and dismissed, and come back without a banner. `notifications` leaves them out, and `allNotifications`
+includes them.
 
 A notification can also draw its own row. The icon, title and message are still used by the
 collapsed bar and VoiceOver.
@@ -105,11 +108,18 @@ WebbNotification(
 - `ConcentricRectangle` nests in the row's corners.
 - Read from an `@Observable` model to keep the view current.
 
+On macOS, `WebbNotification`, `WebbNotificationTag` and `WebbNotificationCentre` are available.
+`webbNotificationBar(_:)` and `webbNotificationsSuppressed(tagged:)` aren't, so put them inside `#if os(iOS)`.
+To show the same notifications in a panel of your own, list `allNotifications`, and draw each one's
+`content` if it has any. An action's `tint` is there for the panel to use too.
+
 Try it in `Demo/OwlUIDemo.xcodeproj`. Run the tests with:
 
 ```sh
 xcodebuild test -scheme OwlUI -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
+
+or `swift test` for macOS.
 
 Timings and behaviour come from Open webOS's
 [luna-sysmgr](https://github.com/openwebos/luna-sysmgr). No Palm artwork or code is included.

@@ -8,7 +8,11 @@ struct OwlUIDemoApp: App {
     var body: some Scene {
         WindowGroup {
             NotificationBarDemo()
+                #if os(iOS)
                 .webbNotificationBar(notifications)
+                #else
+                .environment(notifications)
+                #endif
         }
     }
 }

@@ -7,13 +7,16 @@ public struct WebbNotification: Identifiable {
         /// Read by VoiceOver, and identifies the action within its notification.
         public let title: String
         public let icon: Image
+        /// The icon's colour, or nil for the default, which is white in the bar.
+        public let tint: Color?
         public let handler: @MainActor () -> Void
 
         public var id: String { title }
 
-        public init(_ title: String, icon: Image, handler: @escaping @MainActor () -> Void) {
+        public init(_ title: String, icon: Image, tint: Color? = nil, handler: @escaping @MainActor () -> Void) {
             self.title = title
             self.icon = icon
+            self.tint = tint
             self.handler = handler
         }
     }
@@ -37,8 +40,10 @@ public struct WebbNotification: Identifiable {
     public var actions: [Action]
     /// Runs when someone taps the dashboard row, or double-taps the banner. Tapping a stack unfolds it instead.
     public var action: (@MainActor () -> Void)?
-    /// Takes the place of the row's icon, text and badge.
-    private(set) var content: (@MainActor () -> AnyView)?
+    /// Takes the place of the row's icon, text and badge, or nil for a standard row.
+    ///
+    /// Call it to draw the same row somewhere else. The bar draws it in white on a dark background.
+    public private(set) var content: (@MainActor () -> AnyView)?
 
     public init(
         id: String = UUID().uuidString,

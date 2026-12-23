@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 extension View {
@@ -251,3 +252,4 @@ private struct WebbInvisibleButtonStyle: ButtonStyle {
         Color.clear.contentShape(.rect)
     }
 }
+#endif

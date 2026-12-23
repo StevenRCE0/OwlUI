@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 /// The expanded state: a row per notification or group, with the one that was tapped at the bottom.
@@ -275,7 +276,7 @@ private struct WebbDashboardRow: View {
                                 .transition(.blurReplace)
                         }
                         .font(.callout.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(action.tint ?? .white)
                         .frame(width: actionSize, height: actionSize)
                         .contentShape(.circle)
                     }
@@ -313,3 +314,4 @@ private struct WebbDashboardRowStyle: ButtonStyle {
             .contentShape(shape)
     }
 }
+#endif

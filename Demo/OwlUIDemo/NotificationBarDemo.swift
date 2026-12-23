@@ -79,7 +79,9 @@ struct NotificationBarDemo: View {
             WebbNotification(
                 id: "call", title: "Edward", message: "Ongoing call", icon: Image(systemName: "phone.fill"),
                 tint: .green, tags: [.edward], isPersistent: true,
-                actions: [.init("End Call", icon: Image(systemName: "phone.down.fill"), handler: endCall)]
+                actions: [
+                    .init("End Call", icon: Image(systemName: "phone.down.fill"), tint: .red, handler: endCall),
+                ]
             ) { isChatOpen = true }
         )
     }
@@ -147,7 +149,9 @@ private struct ChatView: View {
             }
         }
         .navigationTitle("Edward")
+        #if os(iOS)
         .webbNotificationsSuppressed(tagged: [.edward])
+        #endif
     }
 }
 

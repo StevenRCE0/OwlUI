@@ -1,3 +1,4 @@
+#if os(iOS)
 import SwiftUI
 
 /// A pan that only begins when a finger moves mostly in one direction or along one axis, which leaves other
@@ -85,3 +86,4 @@ private extension WebbDirectionalPan.Direction {
         }
     }
 }
+#endif

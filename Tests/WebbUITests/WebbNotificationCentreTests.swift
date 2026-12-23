@@ -341,6 +341,7 @@ struct WebbNotificationCentreTests {
 
         centre.post(note("c", tags: ["x"]))
         #expect(centre.notifications.map(\.id) == ["b"])
+        #expect(centre.allNotifications.map(\.id) == ["call", "b", "c"])
 
         centre.unsuppress(tag: "x")
         #expect(centre.notifications.map(\.id) == ["call", "b", "c"])

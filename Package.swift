@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "OwlUI",
-    platforms: [.iOS(.v27)],
+    platforms: [.iOS(.v27), .macOS(.v27)],
     products: [
         // One product per system. AirportUI (Metro) and PufferfishUI (Sailfish) go here too.
         .library(name: "WebbUI", targets: ["WebbUI"]),
