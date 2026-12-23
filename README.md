@@ -47,6 +47,8 @@ notifications.post(
 Tapping or dragging the bar expands it. The notification that was tapped stays at the bottom while
 newer ones arrive above it, so double-tapping the bar always opens the one you saw. Swipe a row either way to dismiss it.
 
+Icons are monochrome while the bar is collapsed. Set `collapsedTint` to give one a colour there too.
+
 Notifications with the same `groupID` share an icon with a count, and stack up in one row that says how
 many more there are. Tapping the stack unfolds it, the arrow that replaces its icon folds it again,
 and swiping it away dismisses all of it.

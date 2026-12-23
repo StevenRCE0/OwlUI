@@ -26,7 +26,13 @@ public struct WebbNotification: Identifiable {
     public var title: String
     public var message: String
     public var icon: Image
+    /// The icon's colour in the dashboard.
     public var tint: Color
+    /// The icon's colour in the collapsed bar and its banners, or nil for monochrome.
+    ///
+    /// An image with its own colours keeps them when this is set, and turns grey when it's nil.
+    /// A group uses the colour of the notification in front.
+    public var collapsedTint: Color?
     /// The number of items this notification stands for. Shown when greater than one.
     public var count: Int
     /// Notifications with the same group share an icon in the bar and, until someone unfolds it,
@@ -51,6 +57,7 @@ public struct WebbNotification: Identifiable {
         message: String,
         icon: Image,
         tint: Color = .white,
+        collapsedTint: Color? = nil,
         count: Int = 1,
         groupID: String? = nil,
         tags: Set<WebbNotificationTag> = [],
@@ -63,6 +70,7 @@ public struct WebbNotification: Identifiable {
         self.message = message
         self.icon = icon
         self.tint = tint
+        self.collapsedTint = collapsedTint
         self.count = count
         self.groupID = groupID
         self.tags = tags
@@ -85,6 +93,7 @@ public struct WebbNotification: Identifiable {
         message: String,
         icon: Image,
         tint: Color = .white,
+        collapsedTint: Color? = nil,
         count: Int = 1,
         groupID: String? = nil,
         tags: Set<WebbNotificationTag> = [],
@@ -95,7 +104,7 @@ public struct WebbNotification: Identifiable {
     ) {
         self.init(
             id: id, title: title, message: message, icon: icon, tint: tint,
-            count: count, groupID: groupID, tags: tags, isPersistent: isPersistent,
+            collapsedTint: collapsedTint, count: count, groupID: groupID, tags: tags, isPersistent: isPersistent,
             actions: actions, action: action
         )
         self.content = { AnyView(content()) }

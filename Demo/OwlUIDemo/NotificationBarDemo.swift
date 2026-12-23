@@ -78,7 +78,7 @@ struct NotificationBarDemo: View {
         notifications.post(
             WebbNotification(
                 id: "call", title: "Edward", message: "Ongoing call", icon: Image(systemName: "phone.fill"),
-                tint: .green, tags: [.edward], isPersistent: true,
+                tint: .green, collapsedTint: .green, tags: [.edward], isPersistent: true,
                 actions: [
                     .init("End Call", icon: Image(systemName: "phone.down.fill"), tint: .red, handler: endCall),
                 ]

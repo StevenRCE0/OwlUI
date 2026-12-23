@@ -76,10 +76,10 @@ struct WebbCollapsedBar: View {
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
-    /// White, or shades of grey for an image with its own colours.
+    /// White, or shades of grey for an image with its own colours, unless the notification sets a colour.
     private func icon(_ notification: WebbNotification) -> some View {
-        WebbNotificationIcon(notification: notification, size: WebbMetrics.barIconSize, tint: .white)
-            .grayscale(1)
+        WebbNotificationIcon(notification: notification, size: WebbMetrics.barIconSize, tint: notification.collapsedTint ?? .white)
+            .grayscale(notification.collapsedTint == nil ? 1 : 0)
     }
 
     private var accessibilityLabel: Text {
