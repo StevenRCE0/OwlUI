@@ -1,4 +1,5 @@
 #if os(iOS)
+import OwlShapes
 import SwiftUI
 
 extension View {
@@ -175,7 +176,7 @@ private struct WebbNotificationBarModifier: ViewModifier {
     }
 
     private var backdrop: some View {
-        WebbBackdrop(cornerRadius: containerRadius)
+        OwlBackdrop(edge: .bottom, cornerRadius: containerRadius)
             .fill(.black)
             .contentShape(.rect)
             .ignoresSafeArea(edges: [.horizontal, .bottom])
@@ -221,29 +222,15 @@ private struct WebbNotificationBarModifier: ViewModifier {
             }
             .background {
                 Color.clear
-                    .onGeometryChange(for: CGFloat.self, of: \.concentricBottomRadius) { containerRadius = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.concentricRadius(.bottom) } action: { containerRadius = $0 }
                     .ignoresSafeArea()
             }
             .background {
                 Color.clear
-                    .onGeometryChange(for: CGFloat.self, of: \.concentricBottomRadius) { barRadius = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.concentricRadius(.bottom) } action: { barRadius = $0 }
                     .onGeometryChange(for: CGFloat.self, of: \.size.height) { availableHeight = $0 }
                     .ignoresSafeArea(edges: .bottom)
             }
-    }
-}
-
-/// A rectangle that reaches up past its top edge around two rounded corners, so that what's
-/// left of the app has the same corners at the bottom as the container.
-///
-/// It's a single shape because separate ones show a seam when their edges fall between pixels.
-private struct WebbBackdrop: Shape {
-    let cornerRadius: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        let app = CGRect(x: rect.minX, y: rect.minY - 2 * cornerRadius, width: rect.width, height: 2 * cornerRadius)
-        let corners = UnevenRoundedRectangle(bottomLeadingRadius: cornerRadius, bottomTrailingRadius: cornerRadius)
-        return Path(rect.union(app)).subtracting(corners.path(in: app))
     }
 }
 

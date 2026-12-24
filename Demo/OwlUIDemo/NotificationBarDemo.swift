@@ -12,6 +12,9 @@ struct NotificationBarDemo: View {
     var body: some View {
         NavigationStack {
             Form {
+                Section("PufferfishUI") {
+                    NavigationLink("Pull-Down Menu") { PullDownMenuDemo() }
+                }
                 Section("Post") {
                     Button("Email", systemImage: "envelope.fill", action: postEmail)
                     Button("Missed Call", systemImage: "phone.arrow.down.left.fill") {

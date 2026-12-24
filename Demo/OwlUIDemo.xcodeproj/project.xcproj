@@ -42,6 +42,10 @@
           "product-name": "WebbUI",
           "build-phase": { "build-phase": "frameworks" },
         },
+        {
+          "product-name": "PufferfishUI",
+          "build-phase": { "build-phase": "frameworks" },
+        },
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
