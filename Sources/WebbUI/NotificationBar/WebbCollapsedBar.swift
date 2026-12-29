@@ -7,6 +7,7 @@ struct WebbCollapsedBar: View {
     let height: CGFloat
     /// The radius that makes this view's bottom corners concentric with the container's.
     let cornerRadius: CGFloat
+    let press: () -> Void
     let expand: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -30,7 +31,7 @@ struct WebbCollapsedBar: View {
             .padding(.horizontal, horizontalInset)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(WebbCollapsedBarStyle(press: press))
         .foregroundStyle(.white)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .animation(.webbBanner, value: centre.banner?.id)
@@ -88,6 +89,18 @@ struct WebbCollapsedBar: View {
         } else {
             Text("Notifications, \(centre.notifications.count)")
         }
+    }
+}
+
+private struct WebbCollapsedBarStyle: ButtonStyle {
+    let press: () -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .onChange(of: configuration.isPressed) { _, isPressed in
+                if isPressed { press() }
+            }
     }
 }
 

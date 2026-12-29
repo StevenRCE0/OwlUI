@@ -6,6 +6,8 @@ enum WebbMetrics {
     static let maximumVisibleRows: CGFloat = 5.5
     /// Share of a row's width it must be dragged before letting go throws it away.
     static let throwThreshold: CGFloat = 0.25
+    /// Not in webOS. Share of the threshold a row must return to before passing it counts again.
+    static let throwRearm: CGFloat = 0.8
 
     /// Not in webOS, whose rows touched the display's edge and were 4 apart.
     static let margin: CGFloat = 30

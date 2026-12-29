@@ -48,6 +48,13 @@ notifications.post(
 Tapping or dragging the bar expands it. The notification that was tapped stays at the bottom while
 newer ones arrive above it, so double-tapping the bar always opens the one you saw. Swipe a row either way to dismiss it.
 
+Opening the bar is felt twice, as a finger comes down on it and as it lets go, and a row once it has been
+dragged far enough to dismiss. Change any of these haptics, leave one out, or pass `.none`:
+
+```swift
+.webbNotificationBar(notifications, haptics: .init(press: nil, dismiss: .impact(weight: .heavy)))
+```
+
 Icons are monochrome while the bar is collapsed. Set `collapsedTint` to give one a colour there too.
 
 Notifications with the same `groupID` share an icon with a count, and stack up in one row that says how

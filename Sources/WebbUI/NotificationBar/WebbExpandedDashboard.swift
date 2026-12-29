@@ -5,12 +5,14 @@ import SwiftUI
 struct WebbExpandedDashboard: View {
     let centre: WebbNotificationCentre
     let layout: WebbBarLayout
+    let dismissHaptic: SensoryFeedback?
     @Binding var isScrolledToTop: Bool
     @Binding var contentHeights: [WebbNotification.ID: CGFloat]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// How far rows have been dragged sideways. They're kept here because a stack moves as one.
     @State private var offsets: [WebbNotification.ID: CGFloat] = [:]
+    @State private var thrown = WebbThrow()
 
     var body: some View {
         ScrollView {
@@ -24,7 +26,8 @@ struct WebbExpandedDashboard: View {
                         centre: centre
                     ) { height in
                         withAnimation(.webbSpace) { contentHeights[item.id] = height }
-                    } onDrag: { offset in
+                    } onDrag: { offset, width in
+                        if !item.isPersistent { thrown.drag(to: offset, width: width) }
                         for notification in item.notifications { offsets[notification.id] = offset }
                     } onRelease: { projectedOffset, width in
                         release(item, at: projectedOffset, width: width)
@@ -59,6 +62,7 @@ struct WebbExpandedDashboard: View {
                     .allowsHitTesting(false)
             }
         }
+        .sensoryFeedback(trigger: thrown.passes) { _, _ in dismissHaptic }
         .accessibilityAction(.escape, centre.collapse)
     }
 
@@ -71,7 +75,9 @@ struct WebbExpandedDashboard: View {
     /// Rows can be thrown either way, where webOS only allowed the right. Persistent ones move, but always come back.
     private func release(_ item: WebbDashboardItem, at projectedOffset: CGFloat, width: CGFloat) {
         let ids = item.notifications.map(\.id)
-        guard !item.isPersistent, abs(projectedOffset) > width * WebbMetrics.throwThreshold else {
+        let isThrown = !item.isPersistent && abs(projectedOffset) > width * WebbMetrics.throwThreshold
+        thrown.release(isThrown: isThrown)
+        guard isThrown else {
             withAnimation(.webbSnap) {
                 for id in ids { offsets[id] = 0 }
             }
@@ -116,7 +122,8 @@ private struct WebbDashboardRow: View {
     let offset: CGFloat
     let centre: WebbNotificationCentre
     let onContentHeightChange: (CGFloat) -> Void
-    let onDrag: (CGFloat) -> Void
+    /// Takes how far the row has been dragged, and its width.
+    let onDrag: (CGFloat, CGFloat) -> Void
     /// Takes where the row would come to rest, and its width.
     let onRelease: (CGFloat, CGFloat) -> Void
 
@@ -150,7 +157,9 @@ private struct WebbDashboardRow: View {
         .opacity(item.depth > WebbMetrics.maximumStackDepth ? 0 : 1)
         .offset(x: offset)
         .onGeometryChange(for: CGFloat.self, of: \.size.width) { width = $0 }
-        .gesture(WebbDirectionalPan(direction: .horizontal, onChanged: onDrag) { onRelease($0, width) })
+        .gesture(
+            WebbDirectionalPan(direction: .horizontal) { onDrag($0, width) } onEnded: { onRelease($0, width) }
+        )
         .allowsHitTesting(!item.isBehind)
         .accessibilityHidden(item.isBehind)
         .accessibilityActions {

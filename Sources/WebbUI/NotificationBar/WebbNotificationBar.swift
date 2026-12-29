@@ -14,13 +14,18 @@ extension View {
     /// The bar's corners nest inside the display's, or inside the nearest `containerShape(_:)`.
     ///
     /// The centre is also placed in the environment, so descendants can post to it.
-    public func webbNotificationBar(_ centre: WebbNotificationCentre) -> some View {
-        modifier(WebbNotificationBarModifier(centre: centre))
+    ///
+    /// - Parameter haptics: What opening the bar and dismissing a row feel like, or ``WebbNotificationHaptics/none``.
+    public func webbNotificationBar(
+        _ centre: WebbNotificationCentre, haptics: WebbNotificationHaptics = .standard
+    ) -> some View {
+        modifier(WebbNotificationBarModifier(centre: centre, haptics: haptics))
     }
 }
 
 private struct WebbNotificationBarModifier: ViewModifier {
     let centre: WebbNotificationCentre
+    let haptics: WebbNotificationHaptics
 
     /// The bottom corner radius of the display, window, or other container.
     @State private var containerRadius: CGFloat = 0
@@ -40,6 +45,10 @@ private struct WebbNotificationBarModifier: ViewModifier {
     @State private var springsOpen = false
     /// Set just after a tap expanded the bar.
     @State private var awaitsSecondTap = false
+    /// Whether the finger that's on the bar has been felt. A quick drag starts before the button is pressed.
+    @State private var hasPressed = false
+    @State private var presses = 0
+    @State private var releases = 0
     /// Heights of custom rows, known once they've been on screen.
     @State private var contentHeights: [WebbNotification.ID: CGFloat] = [:]
     @ScaledMetric(relativeTo: .callout) private var barHeight = WebbMetrics.barHeight
@@ -88,6 +97,8 @@ private struct WebbNotificationBarModifier: ViewModifier {
             .onChange(of: centre.notifications.map(\.id)) { _, ids in
                 contentHeights = contentHeights.filter { ids.contains($0.key) }
             }
+            .sensoryFeedback(trigger: presses) { _, _ in haptics.press }
+            .sensoryFeedback(trigger: releases) { _, _ in haptics.release }
             .environment(centre)
     }
 
@@ -105,6 +116,7 @@ private struct WebbNotificationBarModifier: ViewModifier {
                 WebbExpandedDashboard(
                     centre: centre,
                     layout: layout,
+                    dismissHaptic: haptics.dismiss,
                     isScrolledToTop: $isScrolledToTop,
                     contentHeights: $contentHeights
                 )
@@ -113,7 +125,8 @@ private struct WebbNotificationBarModifier: ViewModifier {
                 .transition(reduceMotion ? .opacity : .offset(y: rise).combined(with: .opacity))
             }
             if rise < WebbMetrics.fadeDistance {
-                WebbCollapsedBar(centre: centre, height: layout.collapsedHeight, cornerRadius: barRadius) {
+                WebbCollapsedBar(centre: centre, height: layout.collapsedHeight, cornerRadius: barRadius, press: press) {
+                    open()
                     centre.expand()
                     awaitsSecondTap = true
                 }
@@ -156,7 +169,10 @@ private struct WebbNotificationBarModifier: ViewModifier {
             direction: direction,
             isEnabled: !isExpanded || !layout.overflows || isScrolledToTop
         ) { distance in
-            if !isExpanded, lift == 0 { centre.pin() }
+            if !isExpanded, lift == 0 {
+                if !hasPressed { press() }
+                centre.pin()
+            }
             // Lets the spring carry on at the finger's speed.
             var transaction = Transaction()
             transaction.tracksVelocity = true
@@ -169,10 +185,21 @@ private struct WebbNotificationBarModifier: ViewModifier {
     private func release(at projectedLift: CGFloat) {
         let expands = layout.settlesExpanded(isExpanded: isExpanded, projectedLift: projectedLift)
         springsOpen = expands
+        if expands, !isExpanded { open() } else { hasPressed = false }
         withAnimation(expands && !reduceMotion ? .webbSpring : .webbSpace) {
             lift = 0
             if expands { centre.finishExpanding() } else { centre.collapse() }
         }
+    }
+
+    private func press() {
+        hasPressed = true
+        presses += 1
+    }
+
+    private func open() {
+        hasPressed = false
+        releases += 1
     }
 
     private var backdrop: some View {
